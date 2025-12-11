@@ -1,6 +1,7 @@
+
 import jwt from "jsonwebtoken";
 
-export const verifyToken = (req, res, next) => {
+export const isRegister = (req, res, next) => {
   try {
     const token = req.cookies?.token;
 
@@ -8,8 +9,8 @@ export const verifyToken = (req, res, next) => {
       return res.status(401).json({ message: "Unauthorized" });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.userId = decoded._id;
+    const tokenData = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = tokenData;
 
     next();
   } catch (error) {
