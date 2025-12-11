@@ -1,26 +1,18 @@
-import jwt from 'jsonwebtoken'
+import jwt from "jsonwebtoken";
 
-export const isRegister=(req,res,next)=>{
-    try{
-       const token=req.cookies.token || req.headers['authorization'].replace("Bearer ","");
+export const verifyToken = (req, res, next) => {
+  try {
+    const token = req.cookies?.token;
 
-
-    
-       if(!token){
-        return res.status(500).json({message:"token not found"})
-       }
-
-      const tokenData=jwt.verify(token,process.env.JWT_SECRET);
-    //   console.log(tokenData);
-
-    //   vvi ////////////////////////// 
-      req.user=tokenData;
-     
-
-      
-        
-    }catch(error){
-        return res.status(500).json({message:" please login or register"})
+    if (!token) {
+      return res.status(401).json({ message: "Unauthorized" });
     }
-    next()
-}
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.userId = decoded._id;
+
+    next();
+  } catch (error) {
+    return res.status(401).json({ message: "Invalid token" });
+  }
+};
